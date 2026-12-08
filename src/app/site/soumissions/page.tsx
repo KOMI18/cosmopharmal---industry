@@ -8,11 +8,10 @@ import SubmissionForm from '@/components/forms/SubmissionForm';
 import { ButtonLink, Container, PageHeader, WhatsAppIcon } from '@/components/site/primitives';
 
 export const metadata = generateSEO({
-  title: 'Proposer un lot de concombres de mer',
+  title: 'Vendre vos concombres de mer : proposer un lot',
   description:
-    'Vendez votre stock de concombres de mer : décrivez votre lot (espèce, quantité, origine) et recevez une offre chiffrée sous 48 h.',
-  keywords: ['vendre concombre de mer', 'proposer lot holothurie', 'acheteur bêche-de-mer', 'offre concombre de mer'],
-  url: '/site/soumissions',
+    'Vendez votre stock de concombres de mer séchés : décrivez votre lot (espèce, quantité, origine) et recevez une offre chiffrée au kilo sous 48 h.',
+  path: '/site/soumissions',
 });
 
 const steps = [

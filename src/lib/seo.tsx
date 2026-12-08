@@ -1,118 +1,133 @@
-// lib/seo.ts
-import { Metadata } from 'next';
-import { Product } from '@/types';
+// lib/seo.tsx – configuration SEO centrale
+import type { Metadata } from 'next';
 import { CONTACT } from '@/lib/contact';
-// Configuration SEO globale
+
+// Domaine canonique unique. Volontairement codé en dur : une ancienne variable
+// d'environnement pointait vers un domaine .org inexistant.
+export const SITE_URL = 'https://www.cosmopharmalindustry.com';
+
 export const siteConfig = {
-  name: "Cosmopharmal Industry",
-  description: "Cosmopharmal Industry achète des stocks de concombres de mer (holothuries, bêches-de-mer) dans le monde entier : réponse sous 48 h, offre ferme, paiement sécurisé.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://acheuteur-comcombremer.com",
-  keywords: [
-    "concombre de mer",
-    "holothurie",
-    "industrie pharmaceutique",
-    "fournisseur concombre mer",
-    "bêche-de-mer",
-    "produits marins pharmaceutiques",
-    "approvisionnement concombre mer",
-    "qualité Cosmopharmal industries",
-    "concombre de mer pharmaceutique",
-    "concombre de mer pharmaceutique",
-    "acheteur de concombres de mer pharmaceutiques",
-    "concombres de mer pharmaceutiques",
-  ]
+  name: 'Cosmopharmal Industry',
+  url: SITE_URL,
+  description:
+    'Acheteur de concombres de mer : nous achetons vos holothuries et bêches-de-mer séchées partout dans le monde. Réponse chiffrée sous 48 h, paiement sécurisé.',
+  defaultImage: '/images/og-default.jpg',
+  locale: 'fr_FR',
 };
 
-// Types pour les métadonnées dynamiques
+export function absoluteUrl(path = '/'): string {
+  if (path.startsWith('http')) return path;
+  return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 interface SEOProps {
   title?: string;
   description?: string;
-  keywords?: string[];
+  path?: string;
   image?: string;
-  url?: string;
+  imageAlt?: string;
   type?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
+  noindex?: boolean;
+  /** Titre complet, sans le suffixe « | Cosmopharmal Industry » */
+  absoluteTitle?: boolean;
 }
 
 export function generateSEO({
   title,
   description = siteConfig.description,
-  keywords = [],
-  image,
-  url,
+  path = '/',
+  image = siteConfig.defaultImage,
+  imageAlt,
   type = 'website',
   publishedTime,
-  modifiedTime
+  modifiedTime,
+  noindex = false,
+  absoluteTitle = false,
 }: SEOProps = {}): Metadata {
-  const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
-  const fullUrl = url ? `${siteConfig.url}${url}` : siteConfig.url;
-  const allKeywords = [...siteConfig.keywords, ...keywords];
+  const suffix = ` | ${siteConfig.name}`;
+  // Google tronque vers 60 caractères : on n'ajoute la marque que si elle tient.
+  const fullTitle = !title
+    ? siteConfig.name
+    : absoluteTitle || title.length + suffix.length > 60
+      ? title
+      : `${title}${suffix}`;
+  const canonical = absoluteUrl(path);
+  const images = [{ url: absoluteUrl(image), alt: imageAlt || title || siteConfig.name }];
 
   return {
-    title: fullTitle,
+    metadataBase: new URL(SITE_URL),
+    title: { absolute: fullTitle },
     description,
-    keywords: allKeywords.join(', '),
-    
+    applicationName: siteConfig.name,
+    alternates: { canonical },
     openGraph: {
       type,
+      locale: siteConfig.locale,
       title: fullTitle,
       description,
-      url: fullUrl,
+      url: canonical,
       siteName: siteConfig.name,
-      images: image ? [{
-        url: image,
-        width: 1200,
-        height: 630,
-        alt: title || siteConfig.name
-      }] : [],
+      images,
       ...(publishedTime && { publishedTime }),
-      ...(modifiedTime && { modifiedTime })
+      ...(modifiedTime && { modifiedTime }),
     },
-    
     twitter: {
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      images: image ? [image] : []
+      images: images.map((i) => i.url),
     },
-    
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
-    
-    alternates: {
-      canonical: fullUrl
-    }
+    robots: noindex
+      ? { index: false, follow: true }
+      : {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+        },
   };
 }
 
-// Fonction pour générer les données structurées (Schema.org)
-export function generateProductStructuredData(product:Product ) {
+// ---------- Données structurées (JSON-LD) ----------
+
+const ORG_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const phoneE164 = CONTACT.phoneDisplay.replace(/\s/g, '');
+
+export function generateOrganizationStructuredData() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: product.description,
-    image: product.image ? `${siteConfig.url}${product.image}` : undefined,
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      priceCurrency: 'EUR',
-      price: product.priceRange?.split('-')[0] || undefined
-    },
-    brand: {
-      '@type': 'Organization',
-      name: siteConfig.name
-    }
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': ORG_ID,
+        name: siteConfig.name,
+        alternateName: 'CosmoPharma Industry',
+        url: SITE_URL,
+        logo: { '@type': 'ImageObject', url: absoluteUrl('/images/logo.jpeg'), width: 860, height: 796 },
+        description: siteConfig.description,
+        email: CONTACT.email,
+        telephone: phoneE164,
+        knowsAbout: ['Concombre de mer', 'Holothurie', 'Bêche-de-mer', 'Trepang', 'Holothurie séchée'],
+        areaServed: 'Worldwide',
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'sales',
+          telephone: phoneE164,
+          email: CONTACT.email,
+          availableLanguage: ['French', 'English'],
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: SITE_URL,
+        name: siteConfig.name,
+        inLanguage: 'fr-FR',
+        publisher: { '@id': ORG_ID },
+      },
+    ],
   };
 }
 
@@ -124,27 +139,70 @@ export function generateBreadcrumbStructuredData(items: Array<{ name: string; ur
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: `${siteConfig.url}${item.url}`
-    }))
+      item: absoluteUrl(item.url),
+    })),
   };
 }
 
-export function generateOrganizationStructuredData() {
+export function generateArticleStructuredData(post: {
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  image: string;
+  author?: string | null;
+  publishedAt?: Date | null;
+  updatedAt: Date;
+}) {
+  const url = absoluteUrl(`/site/blog/${post.slug}`);
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: siteConfig.name,
-    url: siteConfig.url,
-    description: siteConfig.description,
-    logo: `${siteConfig.url}/images/logo.jpeg`,
-    email: CONTACT.email,
-    telephone: CONTACT.phoneDisplay.replace(/\s/g, ''),
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      telephone: CONTACT.phoneDisplay.replace(/\s/g, ''),
-      email: CONTACT.email,
-      availableLanguage: ['French', 'English']
-    }
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    mainEntityOfPage: url,
+    headline: post.title.slice(0, 110),
+    description: post.excerpt ?? undefined,
+    image: absoluteUrl(post.image),
+    inLanguage: 'fr-FR',
+    author: post.author
+      ? { '@type': 'Person', name: post.author }
+      : { '@type': 'Organization', '@id': ORG_ID, name: siteConfig.name },
+    publisher: { '@id': ORG_ID },
+    datePublished: post.publishedAt?.toISOString(),
+    dateModified: post.updatedAt.toISOString(),
   };
+}
+
+export function generateItemListStructuredData(items: Array<{ name: string; url: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.url),
+    })),
+  };
+}
+
+export function generateFaqStructuredData(faq: Array<{ question: string; answer: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
+export function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      // Échappe « < » pour éviter toute fermeture prématurée de la balise script
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
+  );
 }

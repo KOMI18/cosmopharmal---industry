@@ -1,17 +1,17 @@
 import { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, generateItemListStructuredData, JsonLd } from '@/lib/seo';
+import { speciesSeo } from '@/lib/species';
 import { whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, PageHeader, WhatsAppIcon } from '@/components/site/primitives';
 import { ProductCard } from '@/components/site/cards';
 
 export const metadata: Metadata = generateSEO({
-  title: 'Espèces de concombres de mer que nous achetons',
+  title: 'Prix du concombre de mer au kilo : espèces achetées',
   description:
-    'Holothuria scabra, edulis, nobilis, Apostichopus japonicus, Thelenota ananas… Découvrez les espèces de concombres de mer que nous achetons et nos prix indicatifs.',
-  keywords: ['concombre de mer', 'holothurie', 'bêche-de-mer', 'prix concombre de mer', 'achat holothurie'],
-  url: '/site/produits',
+    "Holothuria scabra, edulis, nobilis, Thelenota ananas, Apostichopus japonicus : les espèces de concombres de mer que nous achetons et nos prix d'achat indicatifs au kilo.",
+  path: '/site/produits',
 });
 
 export default async function ProductsPage() {
@@ -22,6 +22,17 @@ export default async function ProductsPage() {
 
   return (
     <>
+      <JsonLd
+        data={generateItemListStructuredData(
+          products.map((p) => ({ name: speciesSeo(p.slug)?.scientific ?? p.name, url: `/site/produits/${p.slug}` }))
+        )}
+      />
+      <JsonLd
+        data={generateBreadcrumbStructuredData([
+          { name: 'Accueil', url: '/' },
+          { name: 'Espèces achetées', url: '/site/produits' },
+        ])}
+      />
       <PageHeader
         title="Espèces de concombres de mer recherchées"
         intro="Prix d'achat indicatifs pour des lots séchés de bonne qualité. Le prix final dépend du calibre, du taux d'humidité et du volume. Votre espèce n'est pas listée ? Proposez-la quand même."

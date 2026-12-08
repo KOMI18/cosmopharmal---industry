@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO, generateBreadcrumbStructuredData } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, JsonLd } from '@/lib/seo';
+import { speciesSeo } from '@/lib/species';
 import { productImage } from '@/lib/images';
 import { whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, WhatsAppIcon } from '@/components/site/primitives';
@@ -17,27 +18,21 @@ interface ProductPageProps {
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: { categories: { include: { category: true } } },
-  });
+  const product = await prisma.product.findUnique({ where: { slug } });
 
   if (!product) {
-    return generateSEO({ title: 'Produit non trouvé', description: "Le produit recherché n'existe pas." });
+    return generateSEO({ title: 'Espèce introuvable', noindex: true });
   }
 
-  const keywords = [
-    product.name.toLowerCase(),
-    ...(product.keywords?.split(',').map((k) => k.trim()) || []),
-    ...product.categories.map((pc) => pc.category.name.toLowerCase()),
-  ];
-
+  const seo = speciesSeo(product.slug);
   return generateSEO({
-    title: product.metaTitle || `${product.name} – achat de concombre de mer`,
-    description: product.metaDesc || product.shortDesc || product.description.replace(/<[^>]+>/g, '').substring(0, 160),
-    keywords,
+    title: seo?.title ?? `Achat ${product.name} – prix au kg`,
+    description:
+      seo?.description ??
+      `Nous achetons ${product.name} séché en gros. Prix d'achat indicatif ${product.priceRange ?? 'au kilo'}, offre ferme sous 48 h.`,
     image: productImage(product),
-    url: `/site/produits/${product.slug}`,
+    imageAlt: seo ? `${seo.scientific} (${seo.common})` : product.name,
+    path: `/site/produits/${product.slug}`,
   });
 }
 
@@ -75,6 +70,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const seo = speciesSeo(product.slug);
+
   const breadcrumbStructuredData = generateBreadcrumbStructuredData([
     { name: 'Accueil', url: '/' },
     { name: 'Espèces achetées', url: '/site/produits' },
@@ -90,10 +87,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
-      />
+      <JsonLd data={breadcrumbStructuredData} />
 
       <Container className="py-6">
         <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
@@ -109,7 +103,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-ocean-50 lg:aspect-square">
           <Image
             src={productImage(product)}
-            alt={product.name}
+            alt={seo ? `${seo.scientific} (${seo.common}), concombre de mer acheté par Cosmopharmal Industry` : product.name}
             fill
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -130,6 +124,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <h1 className="font-serif text-4xl font-semibold tracking-tight text-ocean-950 md:text-5xl">
             {product.name}
           </h1>
+          {seo && (
+            <p className="mt-2 text-stone-500">
+              <em>{seo.scientific}</em> · {seo.common} · « {seo.trade} »
+            </p>
+          )}
           {product.shortDesc && <p className="mt-5 text-lg leading-relaxed text-stone-600">{product.shortDesc}</p>}
 
           {facts.length > 0 && (

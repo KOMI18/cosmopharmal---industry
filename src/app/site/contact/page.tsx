@@ -4,9 +4,9 @@ import { CONTACT, whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, PageHeader, WhatsAppIcon } from '@/components/site/primitives';
 
 export const metadata = generateSEO({
-  title: 'Contact',
-  description: `Contactez Cosmopharmal Industry pour vendre vos concombres de mer : téléphone ${CONTACT.phoneDisplay}, WhatsApp ou e-mail.`,
-  url: '/site/contact',
+  title: 'Contact : vendre vos concombres de mer',
+  description: `Contactez notre équipe d'achat de concombres de mer : téléphone et WhatsApp ${CONTACT.phoneDisplay}, ou e-mail. Réponse sous 48 h.`,
+  path: '/site/contact',
 });
 
 const channels = [

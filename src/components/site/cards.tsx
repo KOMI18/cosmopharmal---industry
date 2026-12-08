@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { productImage, postImage } from '@/lib/images';
+import { speciesSeo } from '@/lib/species';
 
 type CardProduct = {
   slug: string;
@@ -22,7 +23,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-ocean-50">
         <Image
           src={productImage(product)}
-          alt={product.name}
+          alt={speciesSeo(product.slug) ? `${speciesSeo(product.slug)!.scientific} (${speciesSeo(product.slug)!.common})` : product.name}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"

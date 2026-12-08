@@ -5,7 +5,8 @@ import { Container, PageHeader } from '@/components/site/primitives';
 export const metadata = generateSEO({
   title: 'Crédits photos',
   description: 'Sources et licences des photographies utilisées sur le site.',
-  url: '/site/credits',
+  path: '/site/credits',
+  noindex: true,
 });
 
 export default function CreditsPage() {

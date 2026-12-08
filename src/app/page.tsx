@@ -1,6 +1,8 @@
 // app/page.tsx
 import Image from 'next/image';
-import { generateSEO } from '@/lib/seo';
+import { generateSEO, generateFaqStructuredData, generateItemListStructuredData, JsonLd } from '@/lib/seo';
+import { HOME_FAQ } from '@/lib/faq';
+import { speciesSeo } from '@/lib/species';
 import prisma from '@/lib/prisma';
 import {
   ArrowRight,
@@ -20,16 +22,11 @@ import { CONTACT, whatsappUrl } from '@/lib/contact';
 import { SITE_IMAGES } from '@/lib/images';
 
 export const metadata = generateSEO({
-  title: 'Achat de concombres de mer en gros, partout dans le monde',
+  title: 'Acheteur de concombres de mer séchés | Cosmopharmal Industry',
+  absoluteTitle: true,
   description:
-    'Cosmopharmal Industry achète vos stocks de concombres de mer (holothuries, bêches-de-mer) : évaluation sous 48 h, offre ferme, paiement sécurisé.',
-  keywords: [
-    'achat concombre de mer',
-    'acheteur holothurie',
-    'vendre bêche-de-mer',
-    'acheteur de concombres de mer pharmaceutiques',
-    'concombre de mer séché',
-  ],
+    'Vendez vos concombres de mer : nous achetons holothuries et bêches-de-mer séchées en gros, partout dans le monde. Prix au kilo, offre ferme sous 48 h.',
+  path: '/',
 });
 
 async function getHomeData() {
@@ -76,12 +73,18 @@ export default async function HomePage() {
   return (
     <div className="bg-white">
       <Header />
+      <JsonLd data={generateFaqStructuredData(HOME_FAQ)} />
+      <JsonLd
+        data={generateItemListStructuredData(
+          products.map((p) => ({ name: speciesSeo(p.slug)?.scientific ?? p.name, url: `/site/produits/${p.slug}` }))
+        )}
+      />
 
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-ocean-950">
         <Image
           src={SITE_IMAGES.hero}
-          alt="Concombres de mer séchés prêts à l'export"
+          alt="Bêches-de-mer : concombres de mer séchés prêts à l'export"
           fill
           priority
           sizes="100vw"
@@ -91,11 +94,11 @@ export default async function HomePage() {
         <Container className="py-24 md:py-36">
           <div className="max-w-3xl">
             <h1 className="font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-white md:text-6xl">
-              Nous achetons vos concombres de mer, partout dans le monde.
+              Acheteur de concombres de mer, partout dans le monde.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 md:text-xl">
-              Pêcheurs, transformateurs, exportateurs : proposez-nous vos stocks d&apos;holothuries séchées.
-              Évaluation rapide, offre ferme et paiement sécurisé.
+              Pêcheurs, transformateurs, exportateurs : vendez-nous vos holothuries et bêches-de-mer séchées.
+              Évaluation sous 48 h, prix ferme au kilo et paiement sécurisé.
             </p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/site/soumissions" variant="light" size="lg">
@@ -144,8 +147,8 @@ export default async function HomePage() {
         <Container>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              title="Espèces recherchées"
-              intro="Les principales espèces commerciales, séchées ou transformées. Votre espèce n'est pas listée ? Proposez-la quand même."
+              title="Espèces de concombres de mer que nous achetons"
+              intro="Holothuria scabra, edulis, nobilis, Thelenota ananas, Apostichopus japonicus… avec nos prix d'achat indicatifs au kilo. Votre espèce n'est pas listée ? Proposez-la quand même."
             />
             <ButtonLink href="/site/produits" variant="outline" className="shrink-0">
               Toutes les espèces
@@ -164,8 +167,8 @@ export default async function HomePage() {
       <section id="processus" className="scroll-mt-24 bg-ocean-50 py-20 md:py-28">
         <Container>
           <SectionHeading
-            title="Vendre votre lot en quatre étapes"
-            intro="Un processus simple et transparent, du premier contact jusqu'au paiement."
+            title="Comment vendre vos concombres de mer"
+            intro="Un processus simple et transparent en quatre étapes, du premier contact jusqu'au paiement."
           />
           <ol className="mt-14 grid gap-px overflow-hidden rounded-xl border border-ocean-100 bg-ocean-100 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
@@ -195,8 +198,8 @@ export default async function HomePage() {
           </div>
           <div>
             <SectionHeading
-              title="Ce que nous vérifions sur chaque lot"
-              intro="Le prix dépend de l'espèce, du calibre et surtout de la qualité de transformation. Voici nos critères."
+              title="Qualité : ce que nous vérifions sur chaque lot"
+              intro="Le prix d'achat d'une bêche-de-mer dépend de l'espèce, du calibre et surtout de la qualité du séchage. Voici nos critères."
             />
             <ul className="mt-8 space-y-4">
               {criteria.map((item) => (
@@ -221,7 +224,7 @@ export default async function HomePage() {
         <section className="border-t border-stone-200 py-20 md:py-28">
           <Container>
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <SectionHeading title="Guides et actualités du marché" />
+              <SectionHeading title="Guides pour vendre vos concombres de mer" />
               <ButtonLink href="/site/blog" variant="outline" className="shrink-0">
                 Tous les articles
                 <ArrowRight />
@@ -235,6 +238,24 @@ export default async function HomePage() {
           </Container>
         </section>
       )}
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-24 border-t border-stone-200 bg-stone-50 py-20 md:py-28">
+        <Container className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-20">
+          <SectionHeading
+            title="Questions fréquentes sur la vente de concombres de mer"
+            intro="Prix, espèces, documents d'export, paiement : l'essentiel avant de nous proposer votre lot."
+          />
+          <dl className="divide-y divide-stone-200 border-y border-stone-200">
+            {HOME_FAQ.map((item) => (
+              <div key={item.question} className="py-6">
+                <dt className="font-serif text-lg font-semibold text-ocean-950">{item.question}</dt>
+                <dd className="mt-2 leading-relaxed text-stone-600">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
 
       {/* Contact */}
       <section className="bg-ocean-900">

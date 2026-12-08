@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO, generateBreadcrumbStructuredData, siteConfig } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, generateArticleStructuredData, JsonLd } from '@/lib/seo';
 import { postImage } from '@/lib/images';
 import { whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, WhatsAppIcon } from '@/components/site/primitives';
@@ -20,15 +20,15 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const post = await prisma.blogPost.findUnique({ where: { slug } });
 
   if (!post) {
-    return generateSEO({ title: 'Article non trouvé', description: "L'article recherché n'existe pas." });
+    return generateSEO({ title: 'Article introuvable', noindex: true });
   }
 
   return generateSEO({
-    title: post.metaTitle || post.title,
+    title: post.title,
     description: post.metaDesc || post.excerpt || post.content.replace(/<[^>]+>/g, '').substring(0, 160),
-    keywords: post.keywords?.split(',').map((k) => k.trim()) || [],
     image: postImage(post),
-    url: `/site/blog/${post.slug}`,
+    imageAlt: post.title,
+    path: `/site/blog/${post.slug}`,
     type: 'article',
     publishedTime: post.publishedAt?.toISOString(),
     modifiedTime: post.updatedAt.toISOString(),
@@ -38,6 +38,11 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 export async function generateStaticParams() {
   const posts = await prisma.blogPost.findMany({ where: { published: true }, select: { slug: true } });
   return posts.map((post) => ({ slug: post.slug }));
+}
+
+// Le titre de la page est le seul <h1> : on rétrograde ceux du contenu stocké en base.
+function demoteHeadings(html: string) {
+  return html.replace(/<(\/?)h1(\s|>)/gi, '<$1h2$2');
 }
 
 function readingTime(text: string) {
@@ -67,22 +72,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     { name: post.title, url: `/site/blog/${post.slug}` },
   ]);
 
-  const articleStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.title,
-    description: post.excerpt,
-    image: `${siteConfig.url}${image}`,
-    author: { '@type': 'Organization', name: post.author || 'Cosmopharmal Industry' },
-    publisher: { '@type': 'Organization', name: 'Cosmopharmal Industry' },
-    datePublished: post.publishedAt?.toISOString(),
-    dateModified: post.updatedAt.toISOString(),
-  };
+  const articleStructuredData = generateArticleStructuredData({ ...post, image });
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleStructuredData) }} />
+      <JsonLd data={breadcrumbStructuredData} />
+      <JsonLd data={articleStructuredData} />
 
       <article>
         <header className="bg-ocean-50">
@@ -109,7 +104,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </Container>
 
         <Container className="max-w-3xl py-14">
-          <div className="article-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+          <div className="article-content" dangerouslySetInnerHTML={{ __html: demoteHeadings(post.content) }} />
 
           <aside className="mt-14 rounded-xl border border-stone-200 p-7 md:p-8">
             <h2 className="font-serif text-2xl font-semibold text-ocean-950">Vous avez un lot à vendre ?</h2>

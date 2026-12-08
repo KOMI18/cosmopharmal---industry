@@ -2,18 +2,17 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import { generateSEO } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, JsonLd } from '@/lib/seo';
 import prisma from '@/lib/prisma';
 import { postImage } from '@/lib/images';
 import { Container, PageHeader } from '@/components/site/primitives';
 import { PostCard, formatDate } from '@/components/site/cards';
 
 export const metadata = generateSEO({
-  title: 'Blog – Guides et actualités du marché des concombres de mer',
+  title: 'Blog : guides pour vendre vos concombres de mer',
   description:
-    "Guides pratiques, réglementation et tendances du marché des concombres de mer : tout ce qu'un fournisseur doit savoir pour bien vendre ses lots.",
-  keywords: ['blog concombres mer', 'guide holothurie', 'réglementation concombre de mer', 'marché bêche-de-mer'],
-  url: '/site/blog',
+    "Espèces, qualité de séchage, réglementation et export : nos guides pour aider pêcheurs et exportateurs à vendre leurs concombres de mer au meilleur prix.",
+  path: '/site/blog',
 });
 
 function readingTime(text: string) {
@@ -31,6 +30,12 @@ export default async function BlogPage() {
 
   return (
     <>
+      <JsonLd
+        data={generateBreadcrumbStructuredData([
+          { name: 'Accueil', url: '/' },
+          { name: 'Blog', url: '/site/blog' },
+        ])}
+      />
       <PageHeader
         title="Guides et actualités du marché"
         intro="Espèces, qualité, réglementation : nos articles pour aider les fournisseurs à préparer et valoriser leurs lots."
