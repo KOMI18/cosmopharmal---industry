@@ -12,7 +12,6 @@ export default function CreditsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Mentions"
         title="Crédits photos"
         intro="Les photographies du site proviennent de Wikimedia Commons et sont utilisées conformément à leurs licences libres."
       />

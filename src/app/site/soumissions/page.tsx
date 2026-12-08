@@ -1,4 +1,5 @@
 // app/site/soumissions/page.tsx
+import { Suspense } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { generateSEO } from '@/lib/seo';
 import prisma from '@/lib/prisma';
@@ -21,22 +22,12 @@ const steps = [
   { title: 'Enlèvement', text: 'Contrôle, expédition et paiement.' },
 ];
 
-interface SubmissionPageProps {
-  searchParams: Promise<{ product?: string }>;
-}
-
-export default async function SubmissionPage({ searchParams }: SubmissionPageProps) {
-  const [{ product: productSlug }, products] = await Promise.all([
-    searchParams,
-    prisma.product.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } }),
-  ]);
-
-  const defaultProductId = products.find((p) => p.slug === productSlug)?.id.toString() ?? '';
+export default async function SubmissionPage() {
+  const products = await prisma.product.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } });
 
   return (
     <>
       <PageHeader
-        eyebrow="Vendre votre stock"
         title="Proposer un lot de concombres de mer"
         intro="Décrivez votre marchandise : espèce, quantité, origine et état. Notre équipe vous répond sous 48 h avec une proposition."
       />
@@ -46,7 +37,9 @@ export default async function SubmissionPage({ searchParams }: SubmissionPagePro
           <h2 className="font-serif text-2xl font-semibold text-ocean-950">Votre offre</h2>
           <p className="mt-2 text-stone-600">Les champs marqués d&apos;un astérisque sont obligatoires.</p>
           <div className="mt-8">
-            <SubmissionForm products={products} defaultProductId={defaultProductId} />
+            <Suspense>
+              <SubmissionForm products={products} />
+            </Suspense>
           </div>
         </div>
 

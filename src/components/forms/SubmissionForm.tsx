@@ -1,7 +1,8 @@
 // components/forms/SubmissionForm.tsx
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useForm, type FieldError } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, CheckCircle2, ImageIcon, Send } from 'lucide-react';
@@ -13,7 +14,6 @@ import { cn } from '@/lib/utils';
 
 interface SubmissionFormProps {
   products: Product[];
-  defaultProductId?: string;
 }
 
 const inputClass = (error?: FieldError) =>
@@ -54,7 +54,8 @@ function Field({
   );
 }
 
-export default function SubmissionForm({ products, defaultProductId = '' }: SubmissionFormProps) {
+export default function SubmissionForm({ products }: SubmissionFormProps) {
+  const searchParams = useSearchParams();
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [submittedProduct, setSubmittedProduct] = useState<string | null>(null);
 
@@ -64,10 +65,18 @@ export default function SubmissionForm({ products, defaultProductId = '' }: Subm
     formState: { errors, isSubmitting },
     reset,
     watch,
+    setValue,
   } = useForm<SubmissionFormData>({
     resolver: zodResolver(submissionSchema),
-    defaultValues: { productId: defaultProductId, acceptTerms: false },
+    defaultValues: { productId: '', acceptTerms: false },
   });
+
+  // Présélection depuis une fiche produit : /site/soumissions?product=<slug>
+  const productSlug = searchParams.get('product');
+  useEffect(() => {
+    const match = products.find((p) => p.slug === productSlug);
+    if (match) setValue('productId', match.id.toString());
+  }, [productSlug, products, setValue]);
 
   const selectedProduct = products.find((p) => p.id.toString() === watch('productId'));
 

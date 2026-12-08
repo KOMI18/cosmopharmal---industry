@@ -8,7 +8,7 @@ import prisma from '@/lib/prisma';
 import { generateSEO, generateBreadcrumbStructuredData, siteConfig } from '@/lib/seo';
 import { postImage } from '@/lib/images';
 import { whatsappUrl } from '@/lib/contact';
-import { ButtonLink, Container, Eyebrow, WhatsAppIcon } from '@/components/site/primitives';
+import { ButtonLink, Container, WhatsAppIcon } from '@/components/site/primitives';
 import { PostCard, formatDate } from '@/components/site/cards';
 
 interface BlogPostPageProps {
@@ -91,8 +91,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <ArrowLeft className="size-4" />
               Tous les articles
             </Link>
-            {post.keywords && <Eyebrow className="mt-8">{post.keywords.split(',')[0].trim()}</Eyebrow>}
-            <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight tracking-tight text-ocean-950 md:text-5xl">
+            <h1 className="mt-8 font-serif text-4xl font-semibold leading-tight tracking-tight text-ocean-950 md:text-5xl">
               {post.title}
             </h1>
             {post.excerpt && <p className="mt-5 text-lg leading-relaxed text-stone-600 md:text-xl">{post.excerpt}</p>}

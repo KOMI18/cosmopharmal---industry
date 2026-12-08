@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import { ButtonLink, Container, Eyebrow, SectionHeading, WhatsAppIcon } from '@/components/site/primitives';
+import { ButtonLink, Container, SectionHeading, WhatsAppIcon } from '@/components/site/primitives';
 import { PostCard, ProductCard } from '@/components/site/cards';
 import { CONTACT, whatsappUrl } from '@/lib/contact';
 import { SITE_IMAGES } from '@/lib/images';
@@ -90,8 +90,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-ocean-950/45" aria-hidden="true" />
         <Container className="py-24 md:py-36">
           <div className="max-w-3xl">
-            <Eyebrow className="text-sand-500">Acheteur international de bêches-de-mer</Eyebrow>
-            <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-white md:text-6xl">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-white md:text-6xl">
               Nous achetons vos concombres de mer, partout dans le monde.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 md:text-xl">
@@ -145,7 +144,6 @@ export default async function HomePage() {
         <Container>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              eyebrow="Ce que nous achetons"
               title="Espèces recherchées"
               intro="Les principales espèces commerciales, séchées ou transformées. Votre espèce n'est pas listée ? Proposez-la quand même."
             />
@@ -166,7 +164,6 @@ export default async function HomePage() {
       <section id="processus" className="scroll-mt-24 bg-ocean-50 py-20 md:py-28">
         <Container>
           <SectionHeading
-            eyebrow="Comment ça marche"
             title="Vendre votre lot en quatre étapes"
             intro="Un processus simple et transparent, du premier contact jusqu'au paiement."
           />
@@ -198,7 +195,6 @@ export default async function HomePage() {
           </div>
           <div>
             <SectionHeading
-              eyebrow="Qualité"
               title="Ce que nous vérifions sur chaque lot"
               intro="Le prix dépend de l'espèce, du calibre et surtout de la qualité de transformation. Voici nos critères."
             />
@@ -225,7 +221,7 @@ export default async function HomePage() {
         <section className="border-t border-stone-200 py-20 md:py-28">
           <Container>
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <SectionHeading eyebrow="Ressources" title="Guides et actualités du marché" />
+              <SectionHeading title="Guides et actualités du marché" />
               <ButtonLink href="/site/blog" variant="outline" className="shrink-0">
                 Tous les articles
                 <ArrowRight />

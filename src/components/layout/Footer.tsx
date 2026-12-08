@@ -11,6 +11,7 @@ const navigation = [
   { name: 'Comment ça marche', href: '/#processus' },
   { name: 'Blog', href: '/site/blog' },
   { name: 'Proposer un lot', href: '/site/soumissions' },
+  { name: 'Contact', href: '/site/contact' },
 ];
 
 export default async function Footer() {

@@ -8,7 +8,7 @@ import prisma from '@/lib/prisma';
 import { generateSEO, generateBreadcrumbStructuredData } from '@/lib/seo';
 import { productImage } from '@/lib/images';
 import { whatsappUrl } from '@/lib/contact';
-import { ButtonLink, Container, Eyebrow, WhatsAppIcon } from '@/components/site/primitives';
+import { ButtonLink, Container, WhatsAppIcon } from '@/components/site/primitives';
 import { ProductCard } from '@/components/site/cards';
 
 interface ProductPageProps {
@@ -119,9 +119,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         <div className="lg:py-4">
           {product.categories.length > 0 && (
-            <Eyebrow>{product.categories.map((pc) => pc.category.name).join(' · ')}</Eyebrow>
+            <div className="mb-4 flex flex-wrap gap-2">
+              {product.categories.map((pc) => (
+                <span key={pc.categoryId} className="rounded-md bg-ocean-50 px-2.5 py-1 text-xs font-medium text-ocean-700">
+                  {pc.category.name}
+                </span>
+              ))}
+            </div>
           )}
-          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-ocean-950 md:text-5xl">
+          <h1 className="font-serif text-4xl font-semibold tracking-tight text-ocean-950 md:text-5xl">
             {product.name}
           </h1>
           {product.shortDesc && <p className="mt-5 text-lg leading-relaxed text-stone-600">{product.shortDesc}</p>}

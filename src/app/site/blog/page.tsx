@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { generateSEO } from '@/lib/seo';
 import prisma from '@/lib/prisma';
 import { postImage } from '@/lib/images';
-import { Container, Eyebrow, PageHeader } from '@/components/site/primitives';
+import { Container, PageHeader } from '@/components/site/primitives';
 import { PostCard, formatDate } from '@/components/site/cards';
 
 export const metadata = generateSEO({
@@ -32,7 +32,6 @@ export default async function BlogPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Ressources"
         title="Guides et actualités du marché"
         intro="Espèces, qualité, réglementation : nos articles pour aider les fournisseurs à préparer et valoriser leurs lots."
       />
@@ -54,8 +53,7 @@ export default async function BlogPage() {
               />
             </div>
             <div className="flex flex-col justify-center p-8 lg:p-12">
-              <Eyebrow>À la une</Eyebrow>
-              <p className="mt-4 text-sm text-stone-500">
+              <p className="text-sm text-stone-500">
                 {formatDate(featured.publishedAt)} · {readingTime(featured.content)} min de lecture
               </p>
               <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight text-ocean-950 group-hover:text-ocean-700">

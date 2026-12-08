@@ -9,6 +9,11 @@ const nextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
 
+  // Embarque la base SQLite dans les fonctions serveur (pages rendues à la demande)
+  outputFileTracingIncludes: {
+    '/**': ['./prisma/dev.db'],
+  },
+
   // Compression et optimisation
   compress: true,
   poweredByHeader: false,

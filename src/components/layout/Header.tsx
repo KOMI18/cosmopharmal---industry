@@ -15,7 +15,7 @@ const navigation = [
   { name: 'Espèces achetées', href: '/site/produits' },
   { name: 'Comment ça marche', href: '/#processus' },
   { name: 'Blog', href: '/site/blog' },
-  { name: 'Contact', href: '/site/soumissions#contact' },
+  { name: 'Contact', href: '/site/contact' },
 ];
 
 function isActive(pathname: string, href: string) {

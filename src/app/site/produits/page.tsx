@@ -23,7 +23,6 @@ export default async function ProductsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Ce que nous achetons"
         title="Espèces de concombres de mer recherchées"
         intro="Prix d'achat indicatifs pour des lots séchés de bonne qualité. Le prix final dépend du calibre, du taux d'humidité et du volume. Votre espèce n'est pas listée ? Proposez-la quand même."
       >
