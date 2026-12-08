@@ -1,10 +1,11 @@
 // lib/seo.ts
 import { Metadata } from 'next';
 import { Product } from '@/types';
+import { CONTACT } from '@/lib/contact';
 // Configuration SEO globale
 export const siteConfig = {
-  name: "Cosmopharmal industries - Fournisseurs de Concombres de Mer",
-  description: "Plateforme B2B pour l'approvisionnement en concombres de mer de qualité pharmaceutique. Connectez-vous avec des fournisseurs vérifiés.",
+  name: "Cosmopharmal Industry",
+  description: "Cosmopharmal Industry achète des stocks de concombres de mer (holothuries, bêches-de-mer) dans le monde entier : réponse sous 48 h, offre ferme, paiement sécurisé.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://acheuteur-comcombremer.com",
   keywords: [
     "concombre de mer",
@@ -135,9 +136,14 @@ export function generateOrganizationStructuredData() {
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
+    logo: `${siteConfig.url}/images/logo.jpeg`,
+    email: CONTACT.email,
+    telephone: CONTACT.phoneDisplay.replace(/\s/g, ''),
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer service',
+      telephone: CONTACT.phoneDisplay.replace(/\s/g, ''),
+      email: CONTACT.email,
       availableLanguage: ['French', 'English']
     }
   };

@@ -1,223 +1,143 @@
-
 // components/layout/Header.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ChevronDown, Globe, Phone, Mail } from 'lucide-react';
+import { Menu, X, Phone, Mail, Globe } from 'lucide-react';
+import { CONTACT } from '@/lib/contact';
+import { ButtonLink } from '@/components/site/primitives';
+import { cn } from '@/lib/utils';
 
 const navigation = [
   { name: 'Accueil', href: '/' },
-  { 
-    name: 'Produits', 
-    href: '/site/produits',
-    submenu: [
-      { name: 'Tous les produits', href: '/site/produits' },
-      { name: 'Holothurie Séchée', href: '/site/produits?category=holothurie-sechee' },
-      { name: 'Bêche-de-mer Premium', href: '/site/produits?category=beche-de-mer-premium' },
-      { name: 'Concombre Pacifique', href: '/site/produits?category=concombre-pacifique' }
-    ]
-  },
+  { name: 'Espèces achetées', href: '/site/produits' },
+  { name: 'Comment ça marche', href: '/#processus' },
   { name: 'Blog', href: '/site/blog' },
-  { name: 'Devenir Fournisseur', href: '/site/soumissions' },
-  // { name: 'Contact', href: '/site/soumissions' },
+  { name: 'Contact', href: '/site/soumissions#contact' },
 ];
+
+function isActive(pathname: string, href: string) {
+  if (href.includes('#')) return false;
+  return href === '/' ? pathname === '/' : pathname.startsWith(href);
+}
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const pathname = usePathname();
 
-  // Détecter le scroll pour changer l'apparence du header
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => setMobileMenuOpen(false), [pathname]);
+
   return (
     <>
-      {/* Top bar */}
-      <div className="bg-[#43b495] text-white py-2">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between text-sm">
-            <div className="hidden md:flex items-center gap-6">
-              <a href="mailto:cosmopharmaindustry@gmail.com" className="flex items-center gap-2 hover:text-white/80 transition-colors">
-                <Mail className="w-3 h-3" />
-                cosmopharmaindustry@gmail.com
-              </a>
-              <a href="tel+33748223758" className="flex items-center gap-2 hover:text-white/80 transition-colors">
-                <Phone className="w-3 h-3" />
-                +33 7 48 22 37 58
-              </a>
-            </div>
-            <div className="flex items-center gap-4">
-              {/* <span className="flex items-center gap-2">
-                <Globe className="w-3 h-3" />
-                Livraison mondiale
-              </span> */}
-            </div>
+      {/* Barre de contact */}
+      <div className="bg-ocean-950 text-[13px] text-white/80">
+        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-5">
+            <a href={CONTACT.phoneHref} className="flex items-center gap-1.5 hover:text-white">
+              <Phone className="size-3.5" />
+              {CONTACT.phoneDisplay}
+            </a>
+            <a href={CONTACT.emailHref} className="hidden items-center gap-1.5 hover:text-white sm:flex">
+              <Mail className="size-3.5" />
+              {CONTACT.email}
+            </a>
           </div>
+          <p className="hidden items-center gap-1.5 md:flex">
+            <Globe className="size-3.5" />
+            Achat de stocks dans le monde entier
+          </p>
         </div>
       </div>
 
-      {/* Main header */}
-      <header 
-        className={`sticky top-0 z-50 transition-all duration-300 ${
-          scrolled 
-            ? 'bg-white/95 backdrop-blur-lg shadow-lg' 
-            : 'bg-white'
-        }`}
+      <header
+        className={cn(
+          'sticky top-0 z-50 border-b bg-white/95 backdrop-blur transition-colors',
+          scrolled ? 'border-stone-200' : 'border-transparent'
+        )}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-3 group">
-                <div className="w-20 h-20 bg-[#43b495] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <img src="/images/logo.jpeg" alt="Logo Cosmopharmal Industry" className="w-full h-full rounded-full object-cover" />
-                </div>
-                <div>
-                  <div className="text-xl font-bold text-gray-900">
-                    Cosmopharmal<span className="text-[#43b495]">Industry</span>
-                  </div>
-                  <div className="text-xs text-gray-500 hidden sm:block">
-                    Excellence Pharmaceutique Marine
-                  </div>
-                </div>
-              </Link>
-            </div>
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-3">
+            <Image
+              src="/images/logo.jpeg"
+              alt="Logo Cosmopharmal Industry"
+              width={44}
+              height={44}
+              className="size-11 rounded-full object-cover"
+              priority
+            />
+            <span className="leading-tight">
+              <span className="block font-serif text-lg font-semibold text-ocean-950">Cosmopharmal Industry</span>
+              <span className="hidden text-xs text-stone-500 sm:block">Achat de concombres de mer</span>
+            </span>
+          </Link>
 
-            {/* Navigation desktop */}
-            <nav className="hidden lg:flex items-center gap-8">
-              {navigation.map((item) => (
-                <div
-                  key={item.name}
-                  className="relative group"
-                  onMouseEnter={() => item.submenu && setActiveDropdown(item.name)}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                  <Link
-                    href={item.href}
-                    className={`flex items-center gap-1 px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
-                      pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))
-                        ? 'text-[#43b495] bg-[#43b495]/10'
-                        : 'text-gray-700 hover:text-[#43b495] hover:bg-gray-50'
-                    }`}
-                  >
-                    {item.name}
-                    {item.submenu && (
-                      <ChevronDown className={`w-4 h-4 transition-transform ${
-                        activeDropdown === item.name ? 'rotate-180' : ''
-                      }`} />
-                    )}
-                  </Link>
-
-                  {/* Dropdown menu */}
-                  {item.submenu && (
-                    <div className={`absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden transition-all duration-300 ${
-                      activeDropdown === item.name 
-                        ? 'opacity-100 visible translate-y-0' 
-                        : 'opacity-0 invisible -translate-y-2'
-                    }`}>
-                      <div className="py-2">
-                        {item.submenu.map((subItem) => (
-                          <Link
-                            key={subItem.name}
-                            href={subItem.href}
-                            className="block px-4 py-3 text-gray-700 hover:text-[#43b495] hover:bg-[#43b495]/5 transition-colors"
-                          >
-                            {subItem.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </nav>
-
-            {/* CTA Button */}
-            <div className="hidden lg:flex items-center gap-4">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
+            {navigation.map((item) => (
               <Link
-            
-                href="/site/soumissions"
-                className="bg-[#43b495] text-white px-6 py-2 rounded-xl font-medium hover:bg-[#358971] transition-all duration-300 hover:scale-105"
+                key={item.name}
+                href={item.href}
+                className={cn(
+                  'rounded-md px-3 py-2 text-[15px] font-medium transition-colors',
+                  isActive(pathname, item.href) ? 'text-ocean-700' : 'text-stone-700 hover:text-ocean-700'
+                )}
               >
-              Nous Contacter
+                {item.name}
               </Link>
-            </div>
+            ))}
+          </nav>
 
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
+          <div className="hidden lg:block">
+            <ButtonLink href="/site/soumissions" size="sm">
+              Proposer un lot
+            </ButtonLink>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="rounded-md p-2 text-stone-700 hover:bg-stone-100 lg:hidden"
+            aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            {mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
         </div>
 
-        {/* Mobile menu */}
-        <div className={`lg:hidden transition-all duration-300 overflow-hidden ${
-          mobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
-        }`}>
-          <div className="px-4 py-6 bg-white border-t border-gray-100">
-            <div className="space-y-4">
+        {mobileMenuOpen && (
+          <div id="mobile-menu" className="border-t border-stone-200 bg-white lg:hidden">
+            <nav className="mx-auto max-w-7xl space-y-1 px-5 py-4" aria-label="Navigation mobile">
               {navigation.map((item) => (
-                <div key={item.name}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`block px-4 py-3 rounded-lg font-medium transition-colors ${
-                      pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))
-                        ? 'text-[#43b495] bg-[#43b495]/10'
-                        : 'text-gray-700 hover:text-[#43b495] hover:bg-gray-50'
-                    }`}
-                  >
-                    {item.name}
-                  </Link>
-                  
-                  {/* Mobile submenu */}
-                  {item.submenu && (
-                    <div className="ml-4 mt-2 space-y-2">
-                      {item.submenu.map((subItem) => (
-                        <Link
-                          key={subItem.name}
-                          href={subItem.href}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="block px-4 py-2 text-sm text-gray-600 hover:text-[#43b495] hover:bg-gray-50 rounded-lg transition-colors"
-                        >
-                          {subItem.name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-              
-              <div className="pt-4 border-t border-gray-200">
                 <Link
-                  href="/soumissions"
+                  key={item.name}
+                  href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block w-full text-center bg-[#43b495] text-white px-6 py-3 rounded-xl font-medium hover:bg-[#358971] transition-colors"
+                  className={cn(
+                    'block rounded-md px-3 py-3 font-medium',
+                    isActive(pathname, item.href) ? 'bg-ocean-50 text-ocean-700' : 'text-stone-700 hover:bg-stone-50'
+                  )}
                 >
-                  Devenir Fournisseur
+                  {item.name}
                 </Link>
+              ))}
+              <div className="pt-3">
+                <ButtonLink href="/site/soumissions" className="w-full">
+                  Proposer un lot
+                </ButtonLink>
               </div>
-            </div>
+            </nav>
           </div>
-        </div>
+        )}
       </header>
     </>
   );

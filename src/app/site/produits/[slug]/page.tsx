@@ -1,263 +1,191 @@
-// app/produits/[slug]/page.tsx
+// app/site/produits/[slug]/page.tsx
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO, generateProductStructuredData, generateBreadcrumbStructuredData } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData } from '@/lib/seo';
+import { productImage } from '@/lib/images';
+import { whatsappUrl } from '@/lib/contact';
+import { ButtonLink, Container, Eyebrow, WhatsAppIcon } from '@/components/site/primitives';
+import { ProductCard } from '@/components/site/cards';
 
 interface ProductPageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-// Génération des métadonnées dynamiques pour le SEO
-export async function generateMetadata(
-    { params }: ProductPageProps): Promise<Metadata> {
-  const {slug} = params;  
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
   const product = await prisma.product.findUnique({
-    where: { slug: slug },
-    include: { 
-      categories: { 
-        include: { 
-          category: true 
-        } 
-      } 
-    }
+    where: { slug },
+    include: { categories: { include: { category: true } } },
   });
 
   if (!product) {
-    return generateSEO({
-      title: 'Produit non trouvé',
-      description: 'Le produit recherché n\'existe pas.'
-    });
+    return generateSEO({ title: 'Produit non trouvé', description: "Le produit recherché n'existe pas." });
   }
 
   const keywords = [
     product.name.toLowerCase(),
-    ...(product.keywords?.split(',').map(k => k.trim()) || []),
-    ...product.categories.map(pc => pc.category.name.toLowerCase())
+    ...(product.keywords?.split(',').map((k) => k.trim()) || []),
+    ...product.categories.map((pc) => pc.category.name.toLowerCase()),
   ];
 
   return generateSEO({
-    title: product.metaTitle || `${product.name} - Fournisseur Concombre de Mer`,
-    description: product.metaDesc || product.shortDesc || product.description.substring(0, 160),
+    title: product.metaTitle || `${product.name} – achat de concombre de mer`,
+    description: product.metaDesc || product.shortDesc || product.description.replace(/<[^>]+>/g, '').substring(0, 160),
     keywords,
-    // image: product.image,
-    url: `/produits/${product.slug}`,
-    type: 'website'
+    image: productImage(product),
+    url: `/site/produits/${product.slug}`,
   });
 }
 
-// Génération statique des pages (ISG)
-export async function generateStaticParams() {
-  const products = await prisma.product.findMany({
-    where: { isActive: true },
-    select: { slug: true }
-  });
+function parseSpecs(specs: string): Array<[string, string]> {
+  return specs
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const index = line.indexOf(':');
+      return index === -1 ? [line, ''] : [line.slice(0, index).trim(), line.slice(index + 1).trim()];
+    });
+}
 
-  return products.map((product) => ({
-    slug: product.slug,
-  }));
+export async function generateStaticParams() {
+  const products = await prisma.product.findMany({ where: { isActive: true }, select: { slug: true } });
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-const product = await prisma.product.findUnique({
-  where: { slug: params.slug },
-  include: {
-    categories: { include: { category: true } },
-    submissions: { 
-      where: { status: 'ACCEPTED' }, 
-      take: 5,
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        message: true,
-        supplier: true,
-        email: true,
-        phone: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        productId: true
-      }
-    }
-  }
-});
+  const { slug } = await params;
+  const [product, others] = await Promise.all([
+    prisma.product.findUnique({
+      where: { slug },
+      include: { categories: { include: { category: true } } },
+    }),
+    prisma.product.findMany({
+      where: { isActive: true, slug: { not: slug } },
+      take: 3,
+      orderBy: [{ featured: 'desc' }, { name: 'asc' }],
+    }),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  // Données structurées pour le SEO
-  // const productStructuredData = generateProductStructuredData(product);
   const breadcrumbStructuredData = generateBreadcrumbStructuredData([
     { name: 'Accueil', url: '/' },
-    { name: 'Produits', url: '/produits' },
-    { name: product.name, url: `/produits/${product.slug}` }
+    { name: 'Espèces achetées', url: '/site/produits' },
+    { name: product.name, url: `/site/produits/${product.slug}` },
   ]);
+
+  const facts = [
+    { label: 'Prix d’achat indicatif', value: product.priceRange },
+    { label: 'Qualité recherchée', value: product.quality },
+    { label: 'Origine', value: product.origin },
+    { label: 'Quantité minimale', value: product.minQuantity ? `${product.minQuantity} kg` : null },
+  ].filter((fact) => fact.value);
 
   return (
     <>
-      {/* Données structurées */}
-      {/* <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData) }}
-      /> */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
       />
 
-      {/* Fil d'Ariane */}
-      <nav className="bg-gray-50 py-3">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center space-x-2 text-sm text-gray-600">
-            <Link href="/" className="hover:text-blue-600">Accueil</Link>
-            <span>/</span>
-            <Link href="/produits" className="hover:text-blue-600">Produits</Link>
-            <span>/</span>
-            <span className="text-gray-900">{product.name}</span>
-          </div>
-        </div>
-      </nav>
+      <Container className="py-6">
+        <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1.5 text-sm text-stone-500">
+          <Link href="/" className="hover:text-ocean-700">Accueil</Link>
+          <ChevronRight className="size-3.5" />
+          <Link href="/site/produits" className="hover:text-ocean-700">Espèces achetées</Link>
+          <ChevronRight className="size-3.5" />
+          <span className="text-ocean-950">{product.name}</span>
+        </nav>
+      </Container>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Images */}
-          <div className="space-y-4">
-            {product.image && (
-              <div className="relative aspect-square rounded-lg overflow-hidden">
-                <Image
-                  src={product.image}
-                  alt={`${product.name} - Concombre de mer qualité pharmaceutique`}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            )}
-            
-            {/* Galerie d'images si disponible */}
-            {product.gallery && (
-              <div className="grid grid-cols-3 gap-2">
-                {JSON.parse(product.gallery).map((img: string, index: number) => (
-                  <div key={index} className="relative aspect-square rounded overflow-hidden">
-                    <Image
-                      src={img}
-                      alt={`${product.name} vue ${index + 1}`}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Contenu */}
-          <div className="space-y-6">
-            {/* Titre H1 optimisé SEO */}
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                {product.name}
-              </h1>
-              
-              {/* Catégories */}
-              {product.categories.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {product.categories.map(pc => (
-                    <Link
-                      key={pc.categoryId}
-                      href={`/produits?category=${pc.category.slug}`}
-                      className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200"
-                    >
-                      {pc.category.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              {/* Prix et quantité */}
-              <div className="flex items-center gap-4 text-lg">
-                {product.priceRange && (
-                  <span className="font-semibold text-green-600">
-                    {product.priceRange}
-                  </span>
-                )}
-                {product.minQuantity && (
-                  <span className="text-gray-600">
-                    Min: {product.minQuantity}kg
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Description courte */}
-            {product.shortDesc && (
-              <div className="text-lg text-gray-700">
-                {product.shortDesc}
-              </div>
-            )}
-
-            {/* Informations clés */}
-            <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
-              {product.quality && (
-                <div>
-                  <span className="font-medium text-gray-900">Qualité:</span>
-                  <p className="text-gray-700">{product.quality}</p>
-                </div>
-              )}
-              {product.origin && (
-                <div>
-                  <span className="font-medium text-gray-900">Origine:</span>
-                  <p className="text-gray-700">{product.origin}</p>
-                </div>
-              )}
-            </div>
-
-            {/* CTA Principal */}
-            <div className="space-y-3">
-              <Link
-                href={`/soumissions?product=${product.slug}`}
-                className="w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors text-center block"
-              >
-                Soumettre une Offre
-              </Link>
-              <Link
-                href="/contact"
-                className="w-full border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors text-center block"
-              >
-                Demander des Informations
-              </Link>
-            </div>
-          </div>
+      <Container className="grid gap-10 pb-16 lg:grid-cols-2 lg:gap-16">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-ocean-50 lg:aspect-square">
+          <Image
+            src={productImage(product)}
+            alt={product.name}
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
         </div>
 
-        {/* Description détaillée - Optimisée SEO avec H2 */}
-        <div className="mt-12 max-w-4xl">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">
-            Description Détaillée - {product.name}
-          </h2>
-          
-          <div className="prose prose-lg max-w-none">
-            <div className='article-content' dangerouslySetInnerHTML={{ __html: product.description }} />
-          </div>
-
-          {/* Spécifications */}
-          {product.specs && (
-            <div className="mt-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                Spécifications Techniques
-              </h3>
-              <div className="bg-gray-50 p-6 rounded-lg">
-                <pre className="whitespace-pre-wrap text-gray-700">
-                  {product.specs}
-                </pre>
-              </div>
-            </div>
+        <div className="lg:py-4">
+          {product.categories.length > 0 && (
+            <Eyebrow>{product.categories.map((pc) => pc.category.name).join(' · ')}</Eyebrow>
           )}
+          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-ocean-950 md:text-5xl">
+            {product.name}
+          </h1>
+          {product.shortDesc && <p className="mt-5 text-lg leading-relaxed text-stone-600">{product.shortDesc}</p>}
+
+          {facts.length > 0 && (
+            <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200">
+              {facts.map((fact) => (
+                <div key={fact.label} className="bg-white p-5">
+                  <dt className="text-xs uppercase tracking-wide text-stone-500">{fact.label}</dt>
+                  <dd className="mt-1 font-semibold text-ocean-950">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href={`/site/soumissions?product=${product.slug}`} size="lg">
+              Proposer un lot de cette espèce
+              <ArrowRight />
+            </ButtonLink>
+            <ButtonLink href={whatsappUrl(product.name)} variant="whatsapp" size="lg">
+              <WhatsAppIcon />
+              WhatsApp
+            </ButtonLink>
+          </div>
         </div>
-      </main>
+      </Container>
+
+      <section className="border-t border-stone-200 py-16">
+        <Container className="grid gap-12 lg:grid-cols-[2fr_1fr]">
+          <div>
+            <h2 className="font-serif text-2xl font-semibold text-ocean-950 md:text-3xl">Description détaillée</h2>
+            <div className="article-content mt-6" dangerouslySetInnerHTML={{ __html: product.description }} />
+          </div>
+          {product.specs && (
+            <aside>
+              <div className="rounded-xl bg-ocean-50 p-6 lg:sticky lg:top-28">
+                <h3 className="font-serif text-xl font-semibold text-ocean-950">Spécifications recherchées</h3>
+                <dl className="mt-4 divide-y divide-ocean-100 text-[15px]">
+                  {parseSpecs(product.specs).map(([label, value], index) => (
+                    <div key={index} className="flex justify-between gap-4 py-2.5">
+                      <dt className="text-stone-600">{label}</dt>
+                      {value && <dd className="text-right font-medium text-ocean-950">{value}</dd>}
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </aside>
+          )}
+        </Container>
+      </section>
+
+      {others.length > 0 && (
+        <section className="bg-stone-50 py-16 md:py-20">
+          <Container>
+            <h2 className="font-serif text-2xl font-semibold text-ocean-950 md:text-3xl">Autres espèces recherchées</h2>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((other) => (
+                <ProductCard key={other.id} product={other} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
     </>
   );
 }

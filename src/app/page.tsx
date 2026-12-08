@@ -1,354 +1,292 @@
 // app/page.tsx
-import Link from 'next/link';
 import Image from 'next/image';
 import { generateSEO } from '@/lib/seo';
 import prisma from '@/lib/prisma';
-import { ArrowRight, Shield, Globe, Users, TrendingUp, CheckCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgeCheck,
+  Banknote,
+  Check,
+  Clock,
+  Mail,
+  Phone,
+  Ship,
+} from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import { ButtonLink, Container, Eyebrow, SectionHeading, WhatsAppIcon } from '@/components/site/primitives';
+import { PostCard, ProductCard } from '@/components/site/cards';
+import { CONTACT, whatsappUrl } from '@/lib/contact';
+import { SITE_IMAGES } from '@/lib/images';
+
 export const metadata = generateSEO({
-  title: 'Cosmopharmal Industries - Acheter des Concombres de Mer Pharmaceutiques en gros, de qualité et en confiance',
-  description: 'Plateforme leader pour l\'achat de concombres de mer de qualité pharmaceutique.',
-  keywords: ['concombre de mer pharmaceutique', 'holothurie qualité pharma','acheteur de concombres de mer pharmaceutiques', 'fournisseur bêche-de-mer', 'approvisionnement pharmaceutique marin']
+  title: 'Achat de concombres de mer en gros, partout dans le monde',
+  description:
+    'Cosmopharmal Industry achète vos stocks de concombres de mer (holothuries, bêches-de-mer) : évaluation sous 48 h, offre ferme, paiement sécurisé.',
+  keywords: [
+    'achat concombre de mer',
+    'acheteur holothurie',
+    'vendre bêche-de-mer',
+    'acheteur de concombres de mer pharmaceutiques',
+    'concombre de mer séché',
+  ],
 });
 
-async function getFeaturedData() {
-  const [featuredProducts, recentPosts, totalSuppliers] = await Promise.all([
+async function getHomeData() {
+  const [products, recentPosts] = await Promise.all([
     prisma.product.findMany({
-      where: {isActive: true },
-      take: 3,
-      include: { categories: { include: { category: true } } }
+      where: { isActive: true },
+      orderBy: [{ featured: 'desc' }, { name: 'asc' }],
+      take: 6,
     }),
     prisma.blogPost.findMany({
       where: { published: true },
-      take: 2,
-      orderBy: { publishedAt: 'desc' }
+      take: 3,
+      orderBy: { publishedAt: 'desc' },
     }),
-    prisma.submission.count({
-      where: { status: 'ACCEPTED' }
-    })
   ]);
-
-  return { featuredProducts, recentPosts, totalSuppliers };
+  return { products, recentPosts };
 }
 
+const reassurance = [
+  { icon: Clock, title: 'Réponse sous 48 h', text: 'Chaque offre est étudiée et reçoit une réponse chiffrée.' },
+  { icon: Banknote, title: 'Paiement sécurisé', text: 'Conditions de paiement claires, fixées avant l’expédition.' },
+  { icon: BadgeCheck, title: 'Contrôle qualité', text: 'Vérification du lot à réception selon les critères convenus.' },
+  { icon: Ship, title: 'Logistique export', text: 'Nous organisons l’enlèvement et le transport international.' },
+];
+
+const steps = [
+  { title: 'Vous proposez votre lot', text: 'Espèce, quantité, origine, état de séchage et photos, via le formulaire ou WhatsApp.' },
+  { title: 'Nous évaluons', text: 'Nos acheteurs analysent l’offre et peuvent demander échantillons ou documents.' },
+  { title: 'Offre ferme', text: 'Vous recevez un prix au kilo et des conditions de paiement écrites.' },
+  { title: 'Enlèvement et paiement', text: 'Le lot est contrôlé, expédié et réglé selon les termes convenus.' },
+];
+
+const criteria = [
+  'Séchage complet, humidité résiduelle faible',
+  'Calibre homogène et nombre de pièces au kilo indiqué',
+  'Sans sel ajouté, sable ni impuretés',
+  'Espèce identifiée et origine traçable',
+  'Documents d’exportation et certificats sanitaires disponibles',
+];
+
 export default async function HomePage() {
-  const { featuredProducts, recentPosts, totalSuppliers } = await getFeaturedData();
+  const { products, recentPosts } = await getHomeData();
 
   return (
-    <div className="min-h-screen bg-white">
-      <Header/>
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#43b495] via-[#43b495]/90 to-[#358971]"></div>
-        
-        {/* Animated background elements */}
-        <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        </div>
-        
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="space-y-8 animate-fade-in">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium">
-              <Shield className="w-4 h-4" />
-              Certifié Pharmaceutique EU
-            </div>
-            
-            {/* Main heading */}
-            <h1 className="text-5xl md:text-7xl font-bold text-white leading-tight">
-              L&apos;Excellence
-              <span className="block bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
-                Pharmaceutique
-              </span>
-              <span className="block text-white/90 text-4xl md:text-6xl">Marine</span>
+    <div className="bg-white">
+      <Header />
+
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden bg-ocean-950">
+        <Image
+          src={SITE_IMAGES.hero}
+          alt="Concombres de mer séchés prêts à l'export"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover opacity-60"
+        />
+        <div className="absolute inset-0 -z-10 bg-ocean-950/45" aria-hidden="true" />
+        <Container className="py-24 md:py-36">
+          <div className="max-w-3xl">
+            <Eyebrow className="text-sand-500">Acheteur international de bêches-de-mer</Eyebrow>
+            <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-white md:text-6xl">
+              Nous achetons vos concombres de mer, partout dans le monde.
             </h1>
-            
-            {/* Subtitle */}
-            <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto leading-relaxed">
-              Nous achetons vos stocks de concombres de mer pharmaceutiques. Vendez vos 
-              bêches-de-mer à des prix compétitifs et sécurisés. <Link href="https://wa.me/+33748223758?text=Bonjour%2C+je+vous+contacte+depuis+votre+site+web+car.+Je+poss%C3%A8de+un+stock+de+concombres+de+mer+%C3%A0+vendre.+%0A%0AJe+suis+int%C3%A9ress%C3%A9+par+une+collaboration." className="text-white underline hover:no-underline">Contactez-nous</Link> maintenant.
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 md:text-xl">
+              Pêcheurs, transformateurs, exportateurs : proposez-nous vos stocks d&apos;holothuries séchées.
+              Évaluation rapide, offre ferme et paiement sécurisé.
             </p>
-            
-            {/* Stats */}
-            <div className="flex flex-wrap justify-center gap-8 py-8">
-              {/* <div className="text-center">
-                <div className="text-3xl font-bold text-white">{featuredProducts.length}+</div>
-                <div className="text-white/80">Produits Premium</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-white">{totalSuppliers}+</div>
-                <div className="text-white/80">Fournisseurs Certifiés</div>
-              </div> */}
-              <div className="text-center">
-                <div className="text-3xl font-bold text-white">50+</div>
-                <div className="text-white/80">Pays Couverts</div>
-              </div>
-            </div>
-            
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
-              <Link
-                href="/site/produits"
-                className="group inline-flex items-center gap-3 bg-white text-[#43b495] px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-gray-50 transition-all duration-300 hover:scale-105 shadow-2xl"
-              >
-                Découvrir les Produits
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              
-              <Link
-                href="/site/soumissions"
-                className="group inline-flex items-center gap-3 bg-transparent border-2 border-white text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-white hover:text-[#43b495] transition-all duration-300"
-              >
-                Devenir Fournisseur
-                <Users className="w-5 h-5" />
-              </Link>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/site/soumissions" variant="light" size="lg">
+                Proposer un lot
+                <ArrowRight />
+              </ButtonLink>
+              <ButtonLink href={whatsappUrl()} variant="outlineLight" size="lg">
+                <WhatsAppIcon />
+                Écrire sur WhatsApp
+              </ButtonLink>
             </div>
           </div>
-        </div>
-        
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
-            <div className="w-1 h-3 bg-white/50 rounded-full mt-2"></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Products Section */}
-      <section className="py-24 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Produits <span className="text-[#43b495]">Premium</span>
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Découvrez les types de concombres de mer que nous achetons, 
-              depuis l&apos;holothurie sèche jusqu&apos;aux bêches-de-mer premium.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3  lg:grid-cols-3 gap-8">
-            {featuredProducts.map((product) => (
-              <div key={product.id} className="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
-                {/* Product image placeholder */}
-                <div className="relative h-48 bg-gradient-to-br from-[#43b495]/10 to-[#43b495]/5 rounded-2xl mb-6 overflow-hidden">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-24 h-24 bg-[#43b495]/20 rounded-full flex items-center justify-center">
-                      <Globe className="w-12 h-12 text-[#43b495]" />
-                    </div>
-                  </div>
-                  {product.image && (
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  )}
-                </div>
-                
-                {/* Product info */}
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-2">
-                    {product.categories.slice(0, 2).map((pc) => (
-                      <span key={pc.categoryId} className="px-3 py-1 bg-[#43b495]/10 text-[#43b495] rounded-full text-sm font-medium">
-                        {pc.category.name}
-                      </span>
-                    ))}
-                  </div>
-                  
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#43b495] transition-colors">
-                    {product.name}
-                  </h3>
-                  
-                  <p className="text-gray-600 line-clamp-2">
-                    {product.shortDesc}
-                  </p>
-                  
-                  <div className="flex items-center justify-between pt-4">
-                    <div className="text-2xl font-bold text-[#43b495]">
-                      {product.priceRange}
-                    </div>
-                    <Link
-                      href={`/site/produits/${product.slug}`}
-                      className="inline-flex items-center gap-2 text-[#43b495] font-medium hover:gap-3 transition-all"
-                    >
-                      Voir détails
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          <div className="text-center mt-12">
-            <Link
-              href="/site/produits"
-              className="inline-flex items-center gap-3 bg-[#43b495] text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-[#358971] transition-all duration-300 hover:scale-105"
-            >
-              Voir tous les produits
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us Section */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Pourquoi Choisir <span className="text-[#43b495]">Cosmopharmal Industry</span>
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Vendez vos concombres de qualité avec nous, votre partenaire de confiance pour un approvisionnement pharmaceutique de qualité
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <dl className="mt-16 grid max-w-2xl grid-cols-3 gap-4 sm:gap-6 border-t border-white/15 pt-8">
             {[
-              {
-                icon: Shield,
-                title: "Qualité Certifiée",
-                description: "Tous nos produits respectent les normes pharmaceutiques les plus strictes (GMP, ISO, Pharmacopées)"
-              },
-              {
-                icon: Globe,
-                title: "Réseau Global",
-                description: "Fournisseurs vérifiés dans plus de 50 pays pour une diversité d'approvisionnement unique"
-              },
-              {
-                icon: TrendingUp,
-                title: "Innovation Continue",
-                description: "Recherche constante de nouvelles sources et méthodes pour optimiser la qualité"
-              },
-              {
-                icon: Users,
-                title: "Support Expert",
-                description: "Équipe de spécialistes dédiée pour vous accompagner dans vos projets"
-              }
-            ].map((feature, index) => (
-              <div key={index} className="text-center group">
-                <div className="w-16 h-16 bg-gradient-to-br from-[#43b495] to-[#358971] rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <feature.icon className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
+              { value: '50+', label: 'pays d’approvisionnement' },
+              { value: '48 h', label: 'pour une réponse chiffrée' },
+              { value: `${products.length}`, label: 'espèces recherchées' },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="font-serif text-3xl font-semibold text-white md:text-4xl">{stat.value}</dd>
+                <dd className="mt-1 text-xs leading-snug text-white/60 sm:text-sm">{stat.label}</dd>
               </div>
             ))}
-          </div>
-        </div>
+          </dl>
+        </Container>
       </section>
 
-      {/* Blog Section */}
-      {recentPosts.length > 0 && (
-        <section className="py-24 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-bold text-gray-900 mb-4">
-                Actualités <span className="text-[#43b495]">& Expertise</span>
-              </h2>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                Restez informé des dernières tendances et réglementations du marché
-              </p>
+      {/* Réassurance */}
+      <section className="border-b border-stone-200">
+        <Container className="grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
+          {reassurance.map((item) => (
+            <div key={item.title} className="flex gap-4">
+              <item.icon className="mt-0.5 size-6 shrink-0 text-ocean-700" strokeWidth={1.75} />
+              <div>
+                <h3 className="font-semibold text-ocean-950">{item.title}</h3>
+                <p className="mt-1 text-[15px] text-stone-600">{item.text}</p>
+              </div>
             </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          ))}
+        </Container>
+      </section>
+
+      {/* Espèces */}
+      <section className="py-20 md:py-28">
+        <Container>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHeading
+              eyebrow="Ce que nous achetons"
+              title="Espèces recherchées"
+              intro="Les principales espèces commerciales, séchées ou transformées. Votre espèce n'est pas listée ? Proposez-la quand même."
+            />
+            <ButtonLink href="/site/produits" variant="outline" className="shrink-0">
+              Toutes les espèces
+              <ArrowRight />
+            </ButtonLink>
+          </div>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Processus */}
+      <section id="processus" className="scroll-mt-24 bg-ocean-50 py-20 md:py-28">
+        <Container>
+          <SectionHeading
+            eyebrow="Comment ça marche"
+            title="Vendre votre lot en quatre étapes"
+            intro="Un processus simple et transparent, du premier contact jusqu'au paiement."
+          />
+          <ol className="mt-14 grid gap-px overflow-hidden rounded-xl border border-ocean-100 bg-ocean-100 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step, index) => (
+              <li key={step.title} className="bg-white p-7">
+                <span className="font-serif text-3xl font-semibold text-sand-500">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="mt-4 font-semibold text-ocean-950">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-stone-600">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* Critères qualité */}
+      <section className="py-20 md:py-28">
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-ocean-50 lg:order-last">
+            <Image
+              src={SITE_IMAGES.market}
+              alt="Lots de concombres de mer séchés classés par calibre"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div>
+            <SectionHeading
+              eyebrow="Qualité"
+              title="Ce que nous vérifions sur chaque lot"
+              intro="Le prix dépend de l'espèce, du calibre et surtout de la qualité de transformation. Voici nos critères."
+            />
+            <ul className="mt-8 space-y-4">
+              {criteria.map((item) => (
+                <li key={item} className="flex gap-3 text-stone-700">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-ocean-50 text-ocean-700">
+                    <Check className="size-4" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <ButtonLink href="/site/soumissions" className="mt-10">
+              Soumettre une offre
+              <ArrowRight />
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+
+      {/* Blog */}
+      {recentPosts.length > 0 && (
+        <section className="border-t border-stone-200 py-20 md:py-28">
+          <Container>
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <SectionHeading eyebrow="Ressources" title="Guides et actualités du marché" />
+              <ButtonLink href="/site/blog" variant="outline" className="shrink-0">
+                Tous les articles
+                <ArrowRight />
+              </ButtonLink>
+            </div>
+            <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
               {recentPosts.map((post) => (
-                <article key={post.id} className="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
-                  <div className="h-64 bg-gradient-to-br from-[#43b495]/20 to-[#43b495]/10 relative">
-                    {post.featuredImage && (
-                      <Image
-                        src={post.featuredImage}
-                        alt={post.title}
-                        fill
-                        className="object-cover"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                  </div>
-                  
-                  <div className="p-8">
-                    <div className="flex items-center gap-2 text-[#43b495] text-sm font-medium mb-4">
-                      <CheckCircle className="w-4 h-4" />
-                      Article Expert
-                    </div>
-                    
-                    <h3 className="text-2xl font-bold text-gray-900 mb-4 hover:text-[#43b495] transition-colors">
-                      <Link href={`/site/blog/${post.slug}`}>
-                        {post.title}
-                      </Link>
-                    </h3>
-                    
-                    <p className="text-gray-600 mb-6 line-clamp-3">
-                      {post.excerpt}
-                    </p>
-                    
-                    <Link
-                      href={`/site/blog/${post.slug}`}
-                      className="inline-flex items-center gap-2 text-[#43b495] font-medium hover:gap-3 transition-all"
-                    >
-                      Lire l&apos;article
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </article>
+                <PostCard key={post.id} post={post} />
               ))}
             </div>
-            
-            <div className="text-center mt-12">
-              <Link
-                href="/site/blog"
-                className="inline-flex items-center gap-3 bg-[#43b495] text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-[#358971] transition-all duration-300"
-              >
-                Voir tous les articles
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
+          </Container>
         </section>
       )}
 
-      {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-r from-[#43b495] to-[#358971] relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-2xl"></div>
-        </div>
-        
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Prêt à Commencer ?
-          </h2>
-          <p className="text-xl text-white/90 mb-10 max-w-2xl mx-auto">
-            Rejoignez notre réseau de laboratoires pharmaceutiques et découvrez 
-            l&apos;excellence de nos produits marins
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-6 justify-center">
-            <Link
-              href="/site/soumissions"
-              className="group inline-flex items-center gap-3 bg-white text-[#43b495] px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-gray-50 transition-all duration-300 hover:scale-105 shadow-2xl"
-            >
-              Soumettre une Offre
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            
-            <Link
-              href="https://wa.me/+337482237 58?text=Bonjour%2C+je+vous+contacte+depuis+votre+site+web+car.+Je+poss%C3%A8de+un+stock+de+concombres+de+mer+%C3%A0+vendre.+%0A%0AJe+suis+int%C3%A9ress%C3%A9+par+une+collaboration."
-              className="group inline-flex items-center gap-3 bg-transparent border-2 border-white text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-white hover:text-[#43b495] transition-all duration-300"
-            >
-              Nous Contacter
-              <Users className="w-5 h-5" />
-            </Link>
+      {/* Contact */}
+      <section className="bg-ocean-900">
+        <Container className="grid gap-12 py-20 md:py-24 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div>
+            <h2 className="font-serif text-3xl font-semibold tracking-tight text-white md:text-4xl">
+              Vous avez un stock à vendre ?
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-white/70">
+              Décrivez votre lot : nous revenons vers vous sous 48 h avec une proposition.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/site/soumissions" variant="light" size="lg">
+                Proposer un lot
+                <ArrowRight />
+              </ButtonLink>
+              <ButtonLink href={whatsappUrl()} variant="whatsapp" size="lg">
+                <WhatsAppIcon />
+                WhatsApp
+              </ButtonLink>
+            </div>
           </div>
-        </div>
+          <div className="space-y-3">
+            <a
+              href={CONTACT.phoneHref}
+              className="flex items-center gap-4 rounded-xl border border-white/10 p-5 text-white transition-colors hover:bg-white/5"
+            >
+              <Phone className="size-5 text-sand-500" />
+              <span>
+                <span className="block text-sm text-white/60">Téléphone</span>
+                {CONTACT.phoneDisplay}
+              </span>
+            </a>
+            <a
+              href={CONTACT.emailHref}
+              className="flex items-center gap-4 rounded-xl border border-white/10 p-5 text-white transition-colors hover:bg-white/5"
+            >
+              <Mail className="size-5 text-sand-500" />
+              <span className="min-w-0">
+                <span className="block text-sm text-white/60">E-mail</span>
+                <span className="break-all">{CONTACT.email}</span>
+              </span>
+            </a>
+          </div>
+        </Container>
       </section>
-      <Footer/>
+
+      <Footer />
     </div>
   );
 }
