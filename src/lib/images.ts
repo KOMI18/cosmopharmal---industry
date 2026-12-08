@@ -15,9 +15,12 @@ const PRODUCT_IMAGES: Record<string, string> = {
 };
 
 const POST_IMAGES: Record<string, string> = {
-  'guide-concombres-mer-industrie-pharmaceutique': '/images/blog/guide-concombres-mer.webp',
-  'choisir-fournisseur-concombres-mer-criteres-essentiels': '/images/blog/choisir-fournisseur.webp',
-  'reglementation-europeenne-concombres-mer-pharmaceutiques-2024': '/images/blog/reglementation.webp',
+  'prix-concombre-de-mer-au-kilo': '/images/about/sea-cucumber-market.webp',
+  'comment-secher-concombre-de-mer': '/images/hero/dried-sea-cucumbers.webp',
+  'vendre-concombres-de-mer-madagascar': '/images/blog/madagascar.webp',
+  'especes-concombres-de-mer-commerciales': '/images/blog/guide-concombres-mer.webp',
+  'choisir-acheteur-concombres-de-mer': '/images/blog/choisir-fournisseur.webp',
+  'reglementation-export-concombres-de-mer-cites': '/images/blog/reglementation.webp',
 };
 
 const FALLBACK = SITE_IMAGES.hero;
@@ -44,5 +47,6 @@ export const PHOTO_CREDITS = [
   { label: "Holothuria nobilis", author: "Diego Delso", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", source: "https://commons.wikimedia.org/wiki/File:Pepino_de_mar_(Holothuria_nobilis),_Mah%C3%A9,_Seychelles,_2025-09-09,_DD_39.jpg" },
   { label: "Thelenota ananas (article)", author: "Diego Delso", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", source: "https://commons.wikimedia.org/wiki/File:Pepino_de_mar_(Thelenota_ananas),_mar_Rojo,_Egipto,_2023-04-17,_DD_60.jpg" },
   { label: "Concombres de mer réhydratés (article)", author: "Fumikas Sagisavas", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", source: "https://commons.wikimedia.org/wiki/File:Dalian_sea_cucumber.jpg" },
+  { label: "Holothuria edulis à Madagascar (article)", author: "Diego Delso", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", source: "https://commons.wikimedia.org/wiki/File:Pepino_de_mar_(Holothuria_edulis),_Ambalihabe,_Madagascar,_2025-09-16,_DD_16.jpg" },
   { label: "Holothuria scabra (article)", author: "Alexander Green", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0", source: "https://commons.wikimedia.org/wiki/File:Holothuria_scabra_60282695.jpg" },
 ];

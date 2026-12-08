@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset && npm run db:seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:sync-blog": "tsx prisma/sync-blog.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",

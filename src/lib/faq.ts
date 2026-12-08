@@ -3,7 +3,7 @@ export const HOME_FAQ = [
   {
     question: 'Quel est le prix du concombre de mer séché au kilo ?',
     answer:
-      "Le prix dépend de l'espèce, du calibre (nombre de pièces au kilo), du taux d'humidité, de la qualité de transformation et du volume. À titre indicatif, nos prix d'achat vont d'environ 450 EUR/kg pour les espèces les plus courantes à plusieurs milliers d'euros par kilo pour les espèces rares comme Holothuria nobilis. Vous recevez une offre ferme après évaluation de votre lot.",
+      "Le prix dépend avant tout de l'espèce, puis du calibre (nombre de pièces au kilo), du degré de séchage, de la propreté du produit et du volume. Il va de quelques dollars le kilo pour les espèces les plus courantes à plus de cent dollars pour les espèces rares et bien transformées. À titre de repère, Madagascar a fixé en 2026 un prix minimum à l'exportation de 25 dollars le kilo. Vous recevez une offre ferme après évaluation de votre lot.",
   },
   {
     question: 'Quelles espèces de concombres de mer achetez-vous ?',

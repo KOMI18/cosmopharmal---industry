@@ -61,6 +61,13 @@ const nextConfig = {
   // Redirections 301 des anciennes URL (ancien sitemap) vers les URL actuelles
   async redirects() {
     return [
+      // Articles renommés (décembre 2026)
+      { source: '/site/blog/guide-concombres-mer-industrie-pharmaceutique', destination: '/site/blog/especes-concombres-de-mer-commerciales', permanent: true },
+      { source: '/site/blog/choisir-fournisseur-concombres-mer-criteres-essentiels', destination: '/site/blog/choisir-acheteur-concombres-de-mer', permanent: true },
+      { source: '/site/blog/reglementation-europeenne-concombres-mer-pharmaceutiques-2024', destination: '/site/blog/reglementation-export-concombres-de-mer-cites', permanent: true },
+      { source: '/blog/guide-concombres-mer-industrie-pharmaceutique', destination: '/site/blog/especes-concombres-de-mer-commerciales', permanent: true },
+      { source: '/blog/choisir-fournisseur-concombres-mer-criteres-essentiels', destination: '/site/blog/choisir-acheteur-concombres-de-mer', permanent: true },
+      { source: '/blog/reglementation-europeenne-concombres-mer-pharmaceutiques-2024', destination: '/site/blog/reglementation-export-concombres-de-mer-cites', permanent: true },
       { source: '/produits', destination: '/site/produits', permanent: true },
       { source: '/produits/:slug', destination: '/site/produits/:slug', permanent: true },
       { source: '/product/:slug', destination: '/site/produits/:slug', permanent: true },

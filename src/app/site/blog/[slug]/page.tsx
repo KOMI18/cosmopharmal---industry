@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   }
 
   return generateSEO({
-    title: post.title,
+    title: post.metaTitle || post.title,
     description: post.metaDesc || post.excerpt || post.content.replace(/<[^>]+>/g, '').substring(0, 160),
     image: postImage(post),
     imageAlt: post.title,
