@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO, generateBreadcrumbStructuredData, JsonLd } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, JsonLd, ogImage } from '@/lib/seo';
 import { speciesSeo } from '@/lib/species';
 import { productImage } from '@/lib/images';
 import { whatsappUrl } from '@/lib/contact';
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     description:
       seo?.description ??
       `Nous achetons ${product.name} séché en gros. Prix d'achat indicatif ${product.priceRange ?? 'au kilo'}, offre ferme sous 48 h.`,
-    image: productImage(product),
+    image: ogImage(`produit:${product.slug}`),
     imageAlt: seo ? `${seo.scientific} (${seo.common})` : product.name,
     path: `/site/produits/${product.slug}`,
   });

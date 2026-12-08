@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import { generateSEO, generateBreadcrumbStructuredData, JsonLd } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, JsonLd, ogImage } from '@/lib/seo';
 import prisma from '@/lib/prisma';
 import { postImage } from '@/lib/images';
 import { Container, PageHeader } from '@/components/site/primitives';
@@ -13,6 +13,7 @@ export const metadata = generateSEO({
   description:
     "Espèces, qualité de séchage, réglementation et export : nos guides pour aider pêcheurs et exportateurs à vendre leurs concombres de mer au meilleur prix.",
   path: '/site/blog',
+  image: ogImage('blog'),
 });
 
 function readingTime(text: string) {

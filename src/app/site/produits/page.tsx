@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO, generateBreadcrumbStructuredData, generateItemListStructuredData, JsonLd } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, generateItemListStructuredData, JsonLd, ogImage } from '@/lib/seo';
 import { speciesSeo } from '@/lib/species';
 import { whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, PageHeader, WhatsAppIcon } from '@/components/site/primitives';
@@ -12,6 +12,7 @@ export const metadata: Metadata = generateSEO({
   description:
     "Holothuria scabra, edulis, nobilis, Thelenota ananas, Apostichopus japonicus : les espèces de concombres de mer que nous achetons et nos prix d'achat indicatifs au kilo.",
   path: '/site/produits',
+  image: ogImage('produits'),
 });
 
 export default async function ProductsPage() {

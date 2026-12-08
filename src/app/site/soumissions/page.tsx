@@ -1,7 +1,7 @@
 // app/site/soumissions/page.tsx
 import { Suspense } from 'react';
 import { Mail, Phone } from 'lucide-react';
-import { generateSEO } from '@/lib/seo';
+import { generateSEO, ogImage } from '@/lib/seo';
 import prisma from '@/lib/prisma';
 import { CONTACT, whatsappUrl } from '@/lib/contact';
 import SubmissionForm from '@/components/forms/SubmissionForm';
@@ -12,6 +12,7 @@ export const metadata = generateSEO({
   description:
     'Vendez votre stock de concombres de mer séchés : décrivez votre lot (espèce, quantité, origine) et recevez une offre chiffrée au kilo sous 48 h.',
   path: '/site/soumissions',
+  image: ogImage('soumissions'),
 });
 
 const steps = [

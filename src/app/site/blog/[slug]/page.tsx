@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import prisma from '@/lib/prisma';
-import { generateSEO, generateBreadcrumbStructuredData, generateArticleStructuredData, JsonLd } from '@/lib/seo';
+import { generateSEO, generateBreadcrumbStructuredData, generateArticleStructuredData, JsonLd, ogImage } from '@/lib/seo';
 import { postImage } from '@/lib/images';
 import { whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, WhatsAppIcon } from '@/components/site/primitives';
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   return generateSEO({
     title: post.metaTitle || post.title,
     description: post.metaDesc || post.excerpt || post.content.replace(/<[^>]+>/g, '').substring(0, 160),
-    image: postImage(post),
+    image: ogImage(`article:${post.slug}`),
     imageAlt: post.title,
     path: `/site/blog/${post.slug}`,
     type: 'article',

@@ -1,5 +1,5 @@
 import { ArrowRight, Clock, Mail, Phone } from 'lucide-react';
-import { generateSEO } from '@/lib/seo';
+import { generateSEO, ogImage } from '@/lib/seo';
 import { CONTACT, whatsappUrl } from '@/lib/contact';
 import { ButtonLink, Container, PageHeader, WhatsAppIcon } from '@/components/site/primitives';
 
@@ -7,6 +7,7 @@ export const metadata = generateSEO({
   title: 'Contact : vendre vos concombres de mer',
   description: `Contactez notre équipe d'achat de concombres de mer : téléphone et WhatsApp ${CONTACT.phoneDisplay}, ou e-mail. Réponse sous 48 h.`,
   path: '/site/contact',
+  image: ogImage('contact'),
 });
 
 const channels = [

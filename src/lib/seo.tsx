@@ -1,6 +1,7 @@
 // lib/seo.tsx – configuration SEO centrale
 import type { Metadata } from 'next';
 import { CONTACT } from '@/lib/contact';
+import OG_IMAGES from '@/lib/og-images.json';
 
 // Domaine canonique unique. Volontairement codé en dur : une ancienne variable
 // d'environnement pointait vers un domaine .org inexistant.
@@ -14,6 +15,15 @@ export const siteConfig = {
   defaultImage: '/images/og-default.jpg',
   locale: 'fr_FR',
 };
+
+/**
+ * Image d'aperçu de partage (JPEG 1200×630, générée par `pnpm og:images`).
+ * Retombe sur l'image par défaut si la page n'a pas encore la sienne : jamais de WebP,
+ * mal pris en charge par WhatsApp et Facebook.
+ */
+export function ogImage(key: string): string {
+  return (OG_IMAGES as Record<string, string>)[key] ?? siteConfig.defaultImage;
+}
 
 export function absoluteUrl(path = '/'): string {
   if (path.startsWith('http')) return path;
@@ -38,7 +48,7 @@ export function generateSEO({
   title,
   description = siteConfig.description,
   path = '/',
-  image = siteConfig.defaultImage,
+  image = ogImage('home'),
   imageAlt,
   type = 'website',
   publishedTime,
@@ -54,7 +64,15 @@ export function generateSEO({
       ? title
       : `${title}${suffix}`;
   const canonical = absoluteUrl(path);
-  const images = [{ url: absoluteUrl(image), alt: imageAlt || title || siteConfig.name }];
+  const images = [
+    {
+      url: absoluteUrl(image),
+      width: 1200,
+      height: 630,
+      type: 'image/jpeg',
+      alt: imageAlt || title || siteConfig.name,
+    },
+  ];
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -77,7 +95,7 @@ export function generateSEO({
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      images: images.map((i) => i.url),
+      images: images.map((i) => ({ url: i.url, alt: i.alt })),
     },
     robots: noindex
       ? { index: false, follow: true }
